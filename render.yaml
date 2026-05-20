@@ -1,0 +1,29 @@
+# Render Deployment Configuration
+# Deploy both backend and frontend on Render.com
+
+services:
+  # Backend API Service
+  - type: web
+    name: breed-detection-api
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: 1
+      - key: PYTHON_VERSION
+        value: 3.10.14
+      - key: LOG_LEVEL
+        value: info
+
+  # Frontend Static Site
+  - type: web
+    name: breed-detection-app
+    env: static
+    staticPublishPath: frontend/build
+    buildCommand: cd frontend && npm install && node node_modules/react-scripts/bin/react-scripts.js build
+    envVars:
+      - key: REACT_APP_API_URL
+        value: https://breed-detection-api.onrender.com
